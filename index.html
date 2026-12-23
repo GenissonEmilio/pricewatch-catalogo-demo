@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Catálogo fictício de ofertas para a demonstração acadêmica do PriceWatch.">
+<title>Catálogo de demonstração · PriceWatch</title>
+<style>
+  :root { color-scheme: light; color: #111e36; background: #eff3fa; font: 100%/1.55 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  header { background: #111e3b; color: #f6f8ff; }
+  header div, main { max-width: 60rem; margin: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+  header div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding-block: 1rem; }
+  header span { color: #b5dacd; }
+  main { padding-block: clamp(2rem, 6vw, 4rem); }
+  h1 { margin: 0; max-width: 15ch; font-size: clamp(2.2rem, 7vw, 3.8rem); letter-spacing: -.05em; line-height: 1; }
+  p { color: #45546c; max-width: 52ch; }
+  ul { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 2rem 0; }
+  li { background: #fff; border: 1px solid #d6dfed; border-radius: 1rem; padding: 1.25rem; }
+  li h2 { margin: 0; font-size: 1.17rem; }
+  li p { margin: .4rem 0; font-size: .95rem; }
+  li strong { color: #143b9e; font-size: 1.7rem; letter-spacing: -.03em; display: block; margin-top: .6rem; }
+  a { color: #143b9e; }
+  a:focus-visible { outline: 3px solid #256eb8; outline-offset: 4px; }
+</style>
+<header><div><strong>PriceWatch</strong><span>Demonstração acadêmica</span></div></header>
+<main>
+  <h1>Catálogo fictício</h1>
+  <p>Esta fonte fornece produtos e preços simulados para testar a coleta automática, o histórico de preços e os alertas do PriceWatch.</p>
+  <ul id="offers" aria-label="Ofertas fictícias" aria-busy="true"></ul>
+  <p id="status" role="status">Consultando o catálogo.</p>
+  <p><a href="./catalogo.json">Consultar os dados em JSON</a></p>
+</main>
+<script>
+  const products = new Map([
+    ['fone-serie-a', 'Fone Bluetooth Série A'],
+    ['teclado-serie-b', 'Teclado compacto Série B'],
+  ]);
+  const offers = document.querySelector('#offers');
+  const status = document.querySelector('#status');
+  const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  async function showCatalog() {
+    try {
+      const response = await fetch('./catalogo.json');
+      if (!response.ok) throw new Error('Falha ao ler o catálogo');
+      const catalog = await response.json();
+      if (catalog.schemaVersion !== 1 || catalog.synthetic !== true || !Array.isArray(catalog.offers)) {
+        throw new Error('Catálogo inválido');
+      }
+      offers.replaceChildren(...catalog.offers.map(offer => {
+        const row = document.createElement('li');
+        const name = document.createElement('h2');
+        const seller = document.createElement('p');
+        const price = document.createElement('strong');
+        name.textContent = products.get(offer.id) ?? offer.id;
+        seller.textContent = offer.sellerName;
+        price.textContent = money.format(offer.priceCents / 100);
+        row.append(name, seller, price);
+        return row;
+      }));
+      status.textContent = '';
+    } catch {
+      status.textContent = 'O catálogo de teste está temporariamente indisponível.';
+    } finally {
+      offers.setAttribute('aria-busy', 'false');
+    }
+  }
+  showCatalog();
+</script>
+</html>

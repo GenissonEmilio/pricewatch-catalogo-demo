@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "offers": [
+    {
+      "id": "fone-serie-a",
+      "sellerId": "loja-demo",
+      "sellerName": "Loja Fictícia PriceWatch",
+      "priceCents": 9000,
+      "currency": "BRL",
+      "availability": "in_stock"
+    },
+    {
+      "id": "teclado-serie-b",
+      "sellerId": "loja-demo",
+      "sellerName": "Loja Fictícia PriceWatch",
+      "priceCents": 18990,
+      "currency": "BRL",
+      "availability": "in_stock"
+    }
+  ]
+}
